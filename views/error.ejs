@@ -1,0 +1,58 @@
+<%- include('partials/header') %>
+
+<style>
+  .error-container {
+    max-width: 600px;
+    margin: 100px auto;
+    text-align: center;
+    border: 1px solid #000000;
+    padding: 60px 40px;
+  }
+
+  .error-code {
+    font-size: 4rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    letter-spacing: -2px;
+  }
+
+  .error-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  .error-message {
+    color: #666666;
+    font-size: 1.1rem;
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+
+  .btn-home {
+    display: inline-block;
+    padding: 15px 40px;
+    background: #000000;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .btn-home:hover {
+    background: #333333;
+  }
+</style>
+
+<div class="container">
+  <div class="error-container">
+    <div class="error-code">404</div>
+    <h1 class="error-title"><%= typeof title !== 'undefined' ? title : 'Error' %></h1>
+    <p class="error-message">
+      <%= typeof message !== 'undefined' ? message : 'Ha ocurrido un error' %>
+    </p>
+    <a href="/" class="btn-home">Volver al Inicio</a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

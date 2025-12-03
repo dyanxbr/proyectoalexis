@@ -1,0 +1,372 @@
+<%- include('partials/header') %>
+
+<style>
+  .page-title {
+    font-size: 2.5rem;
+    font-weight: 300;
+    margin-bottom: 50px;
+    text-align: center;
+    letter-spacing: -1px;
+  }
+
+  .checkout-container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .checkout-section {
+    border: 1px solid #e0e0e0;
+    padding: 30px;
+    margin-bottom: 30px;
+    background: #ffffff;
+  }
+
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 400;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .card-option {
+    border: 2px solid #e0e0e0;
+    padding: 20px;
+    margin-bottom: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .card-option:hover {
+    border-color: #000000;
+  }
+
+  .card-option.selected {
+    border-color: #000000;
+    background: #f9f9f9;
+  }
+
+  .card-option input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+  }
+
+  .card-info {
+    flex: 1;
+  }
+
+  .card-number {
+    font-size: 1.1rem;
+    font-weight: 400;
+    margin-bottom: 5px;
+  }
+
+  .card-details {
+    font-size: 0.85rem;
+    color: #666666;
+  }
+
+  .new-card-form {
+    display: none;
+    padding: 20px;
+    border: 2px solid #000000;
+    margin-top: 15px;
+  }
+
+  .new-card-form.active {
+    display: block;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+
+  .form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 400;
+    font-size: 0.9rem;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #000000;
+    font-size: 0.95rem;
+    font-family: inherit;
+  }
+
+  .form-input:focus {
+    outline: none;
+    box-shadow: 2px 2px 0 #000000;
+  }
+
+  .checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+  }
+
+  .order-summary {
+    background: #f9f9f9;
+    padding: 25px;
+    border: 1px solid #e0e0e0;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+  }
+
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 15px;
+    border-top: 2px solid #000000;
+    margin-top: 15px;
+    font-size: 1.5rem;
+    font-weight: 400;
+  }
+
+  .btn-pay {
+    width: 100%;
+    padding: 18px;
+    background: #000000;
+    color: #ffffff;
+    border: none;
+    font-size: 1.1rem;
+    font-weight: 400;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.2s;
+  }
+
+  .btn-pay:hover {
+    background: #333333;
+  }
+
+  .btn-cancel {
+    width: 100%;
+    padding: 15px;
+    background: #ffffff;
+    color: #000000;
+    border: 1px solid #000000;
+    font-size: 1rem;
+    font-weight: 400;
+    cursor: pointer;
+    margin-top: 10px;
+    text-decoration: none;
+    display: block;
+    text-align: center;
+  }
+
+  .btn-cancel:hover {
+    background: #f5f5f5;
+  }
+
+  .hint-text {
+    font-size: 0.75rem;
+    color: #999999;
+    margin-top: 5px;
+  }
+</style>
+
+<div class="container">
+  <h1 class="page-title">Finalizar Compra</h1>
+
+  <div class="checkout-container">
+    <form action="/cart/process-payment" method="POST" id="paymentForm">
+
+      <!-- MÉTODO DE PAGO -->
+      <div class="checkout-section">
+        <h2 class="section-title">Método de Pago</h2>
+
+        <% if (cards && cards.length > 0) { %>
+          <% cards.forEach(function(card, index) { %>
+            <label class="card-option" onclick="selectCard(this)">
+              <input 
+                type="radio" 
+                name="card_id" 
+                value="<%= card.id %>"
+                <%= index === 0 ? 'checked' : '' %>
+                onchange="hideNewCardForm()"
+              >
+              <div class="card-info">
+                <div class="card-number">**** **** **** <%= card.card_number.slice(-4) %></div>
+                <div class="card-details">
+                  <%= card.card_holder %> | Exp: <%= card.expiry_date %>
+                  <%= card.is_default ? ' (Predeterminada)' : '' %>
+                </div>
+              </div>
+            </label>
+          <% }); %>
+        <% } %>
+
+        <!-- OPCIÓN NUEVA TARJETA -->
+        <label class="card-option" onclick="selectCard(this)">
+          <input 
+            type="radio" 
+            name="card_id" 
+            value="new"
+            onchange="showNewCardForm()"
+          >
+          <div class="card-info">
+            <div class="card-number">+ Agregar nueva tarjeta</div>
+          </div>
+        </label>
+
+        <!-- FORMULARIO NUEVA TARJETA -->
+        <div id="newCardForm" class="new-card-form">
+          <input type="hidden" name="new_card" value="false" id="newCardFlag">
+          
+          <div class="form-group">
+            <label class="form-label">Número de Tarjeta</label>
+            <input 
+              type="text" 
+              name="card_number" 
+              class="form-input"
+              maxlength="16"
+              pattern="[0-9]{16}"
+              placeholder="1234567890123456"
+              id="newCardNumber"
+            >
+            <p class="hint-text">16 dígitos sin espacios</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Nombre del Titular</label>
+            <input 
+              type="text" 
+              name="card_holder" 
+              class="form-input"
+              placeholder="JUAN PEREZ"
+              style="text-transform: uppercase;"
+              id="newCardHolder"
+            >
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Fecha de Expiración</label>
+              <input 
+                type="text" 
+                name="expiry_date" 
+                class="form-input"
+                placeholder="MM/AAAA"
+                pattern="(0[1-9]|1[0-2])\/[0-9]{4}"
+                id="newCardExpiry"
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">CVV</label>
+              <input 
+                type="text" 
+                name="cvv" 
+                class="form-input"
+                maxlength="4"
+                pattern="[0-9]{3,4}"
+                placeholder="123"
+                id="newCardCVV"
+              >
+            </div>
+          </div>
+
+          <div class="checkbox-group">
+            <input type="checkbox" name="set_default" id="setDefault">
+            <label for="setDefault">Establecer como tarjeta predeterminada</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESUMEN DE COMPRA -->
+      <div class="checkout-section">
+        <h2 class="section-title">Resumen del Pedido</h2>
+
+        <div class="order-summary">
+          <% Object.values(cart).forEach(function(item) { %>
+            <div class="summary-row">
+              <span><%= item.nombre %> × <%= item.cantidad %></span>
+              <span>$<%= (item.precio * item.cantidad).toFixed(2) %></span>
+            </div>
+          <% }); %>
+
+          <div class="summary-total">
+            <strong>Total:</strong>
+            <strong>$<%= total %></strong>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-pay">Procesar Pago</button>
+        <a href="/cart" class="btn-cancel">Cancelar</a>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+  function selectCard(element) {
+    document.querySelectorAll('.card-option').forEach(function(el) {
+      el.classList.remove('selected');
+    });
+    element.classList.add('selected');
+  }
+
+  function showNewCardForm() {
+    var form = document.getElementById('newCardForm');
+    form.classList.add('active');
+    document.getElementById('newCardFlag').value = 'true';
+    
+    // Hacer los campos requeridos
+    document.getElementById('newCardNumber').required = true;
+    document.getElementById('newCardHolder').required = true;
+    document.getElementById('newCardExpiry').required = true;
+    document.getElementById('newCardCVV').required = true;
+  }
+
+  function hideNewCardForm() {
+    var form = document.getElementById('newCardForm');
+    form.classList.remove('active');
+    document.getElementById('newCardFlag').value = 'false';
+    
+    // Quitar requeridos
+    document.getElementById('newCardNumber').required = false;
+    document.getElementById('newCardHolder').required = false;
+    document.getElementById('newCardExpiry').required = false;
+    document.getElementById('newCardCVV').required = false;
+  }
+
+  // Validar formulario antes de enviar
+  document.getElementById('paymentForm').addEventListener('submit', function(e) {
+    var selectedCard = document.querySelector('input[name="card_id"]:checked');
+    
+    if (selectedCard.value === 'new') {
+      var cardNumber = document.getElementById('newCardNumber').value;
+      var cardHolder = document.getElementById('newCardHolder').value;
+      var expiry = document.getElementById('newCardExpiry').value;
+      var cvv = document.getElementById('newCardCVV').value;
+      
+      if (!cardNumber || !cardHolder || !expiry || !cvv) {
+        e.preventDefault();
+        alert('Por favor completa todos los datos de la tarjeta');
+        return false;
+      }
+    }
+  });
+</script>
+
+<%- include('partials/footer') %>

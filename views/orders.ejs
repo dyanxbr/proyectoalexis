@@ -1,0 +1,188 @@
+<%- include('partials/header') %>
+
+<style>
+  .page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 50px;
+    text-align: center;
+    letter-spacing: -1px;
+  }
+
+  .orders-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .order-card {
+    border: 1px solid #000000;
+    margin-bottom: 30px;
+    padding: 30px;
+  }
+
+  .order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e0e0e0;
+    margin-bottom: 25px;
+  }
+
+  .order-number {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .order-date {
+    color: #666666;
+    font-size: 0.9rem;
+  }
+
+  .order-total {
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  .order-items-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+
+  .order-item {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    background: #f9f9f9;
+    border: 1px solid #e0e0e0;
+    margin-bottom: 15px;
+    align-items: center;
+  }
+
+  .order-item-image {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border: 1px solid #000000;
+  }
+
+  .order-item-info {
+    flex: 1;
+  }
+
+  .order-item-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  .order-item-details {
+    color: #666666;
+    font-size: 0.9rem;
+  }
+
+  .order-item-subtotal {
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .empty-orders {
+    text-align: center;
+    padding: 100px 20px;
+    border: 1px solid #000000;
+  }
+
+  .empty-orders h2 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+  }
+
+  .empty-orders p {
+    color: #666666;
+    margin-bottom: 30px;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 15px 40px;
+    background: #000000;
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 600;
+    border: 1px solid #000000;
+    transition: all 0.2s;
+  }
+
+  .btn:hover {
+    background: #333333;
+  }
+
+  .ticket-btn {
+    margin-top: 25px;
+    display: inline-block;
+  }
+</style>
+
+<div class="container">
+  <h1 class="page-title">Historial de Pedidos</h1>
+
+  <div class="orders-container">
+    <% if (orders && orders.length > 0) { %>
+      <% orders.forEach(function(order) { %>
+        <div class="order-card">
+          <div class="order-header">
+            <div>
+              <div class="order-number">Pedido #<%= order.id %></div>
+              <div class="order-date">
+                <%= new Date(order.created_at).toLocaleDateString('es-MX', { 
+                  year: 'numeric', 
+                  month: 'long', 
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                }) %>
+              </div>
+            </div>
+            <div class="order-total">
+              $<%= parseFloat(order.total).toFixed(2) %>
+            </div>
+          </div>
+
+          <div class="order-items-title">Productos:</div>
+          
+          <% order.items.forEach(function(item) { %>
+            <div class="order-item">
+              <img src="<%= item.imagen %>" alt="<%= item.nombre %>" class="order-item-image">
+              
+              <div class="order-item-info">
+                <div class="order-item-name"><%= item.nombre %></div>
+                <div class="order-item-details">
+                  Cantidad: <%= item.cantidad %> × $<%= parseFloat(item.precio_unit).toFixed(2) %>
+                </div>
+              </div>
+
+              <div class="order-item-subtotal">
+                $<%= (item.cantidad * parseFloat(item.precio_unit)).toFixed(2) %>
+              </div>
+            </div>
+          <% }); %>
+
+          <!-- ✔ BOTÓN AÑADIDO PARA VER O DESCARGAR TICKET -->
+          <a href="/ticket/<%= order.id %>" class="btn ticket-btn" target="_blank">
+            Ver Ticket PDF
+          </a>
+
+        </div>
+      <% }); %>
+    <% } else { %>
+      <div class="empty-orders">
+        <h2>No tienes pedidos</h2>
+        <p>Realiza tu primera compra</p>
+        <a href="/" class="btn">Ver Productos</a>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

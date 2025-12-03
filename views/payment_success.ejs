@@ -1,0 +1,69 @@
+<%- include('partials/header') %>
+
+<style>
+  .success-wrap {
+    max-width: 700px;
+    margin: 80px auto;
+    text-align: center;
+    padding: 30px;
+    border: 1px solid #e0e0e0;
+  }
+
+  .success-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .success-sub {
+    color: #666;
+    margin-bottom: 18px;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 12px 22px;
+    background: #000;
+    color: #fff;
+    text-decoration: none;
+    margin-top: 12px;
+  }
+</style>
+
+<div class="container">
+  <div class="success-wrap">
+    <div class="success-title">Compra procesada</div>
+    <div class="success-sub">
+      Tu ticket se está abriendo en una nueva pestaña…  
+      En unos segundos serás redirigido a Productos.
+    </div>
+
+    <p style="font-size:0.9rem;color:#444">
+      Si la nueva pestaña no aparece, haz clic aquí:
+    </p>
+
+    <a id="openTicketBtn" href="/ticket/<%= orderId %>" target="_blank" class="btn">
+      Abrir ticket manualmente
+    </a>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const orderId = '<%= orderId %>';
+    const pdfUrl = '/ticket/' + orderId;
+    const redirectTo = '<%= redirectTo %>';
+
+    // Abrir automáticamente el PDF
+    const win = window.open(pdfUrl, '_blank');
+
+    // Si el popup fue bloqueado, el usuario usará el botón manual
+    // pero igual redirigimos a productos después.
+    setTimeout(() => {
+      window.location.href = "/";
+   // <-- AJUSTAR ESTA RUTA
+    }, 5000); // ⏳ Espera 3 segundos antes de redirigir
+  })();
+</script>
+
+<%- include('partials/footer') %>

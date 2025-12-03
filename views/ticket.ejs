@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+
+<div class="container">
+  <h1>Pago Exitoso</h1>
+
+  <p>Tu pedido ha sido procesado correctamente.</p>
+
+  <h3>ID del Pedido: <%= orderId %></h3>
+  <h2>Total Pagado: $<%= total %></h2>
+
+  <a href="/products" class="btn btn-primary">Seguir Comprando</a>
+</div>
+
+<%- include('partials/footer') %>
